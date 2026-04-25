@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinQuest — Portfolio Quest 🎮</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height:100vh; overflow-x:hidden; }
+
+    /* ── Game Layout ── */
+    .game-layout { display:grid; grid-template-columns:1fr 360px; gap:24px; padding:90px 28px 40px; max-width:1400px; margin:0 auto; }
+
+    /* ── HUD Strip ── */
+    .hud-strip {
+      display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:24px;
+    }
+    .hud-box {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:var(--radius); padding:14px 16px; text-align:center;
+      transition:var(--transition);
+    }
+    .hud-box:hover { background:rgba(255,255,255,0.07); }
+    .hud-label { font-size:10px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; }
+    .hud-val   { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; }
+
+    /* ── Portfolio Builder ── */
+    .portfolio-card {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:var(--radius-lg); padding:24px; margin-bottom:24px;
+    }
+    .portfolio-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+    .portfolio-header h3 { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; }
+
+    .asset-row { margin-bottom:16px; }
+    .asset-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+    .asset-name { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+    .asset-pct  { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; }
+    .asset-track { position:relative; height:8px; background:rgba(255,255,255,0.08); border-radius:100px; }
+    .asset-fill  { height:100%; border-radius:100px; transition:width 0.6s cubic-bezier(0.4,0,0.2,1); position:relative; overflow:hidden; }
+    .asset-fill::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent); animation:progressShimmer 2s infinite; }
+    .asset-slider { width:100%; margin-top:8px; }
+
+    /* ── Donut Chart ── */
+    #donut-canvas { display:block; margin:0 auto; }
+
+    /* ── Market Events ── */
+    .event-feed {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+      border-radius:var(--radius-lg); padding:20px; margin-bottom:24px; max-height:320px; overflow-y:auto;
+    }
+    .event-feed h3 { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:14px; }
+    .market-event {
+      display:flex; align-items:flex-start; gap:10px;
+      padding:12px; border-radius:var(--radius-sm); margin-bottom:8px;
+      border-left:3px solid var(--event-color,var(--primary));
+      background:rgba(255,255,255,0.03);
+      animation:slideInLeft 0.4s ease forwards;
+    }
+    .ev-icon { font-size:20px; }
+    .ev-body { flex:1; }
+    .ev-title { font-size:13px; font-weight:700; margin-bottom:2px; }
+    .ev-desc  { font-size:12px; color:var(--text-muted); line-height:1.5; }
+    .ev-impact{ font-size:12px; font-weight:700; margin-top:4px; }
+
+    /* ── Score Panel ── */
+    .score-panel {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:var(--radius-lg); padding:20px; margin-bottom:24px;
+    }
+    .score-panel h3 { font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:700; margin-bottom:16px; }
+    .score-item { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+    .score-item-label { font-size:13px; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+    .score-item-val   { font-family:'Space Grotesk',sans-serif; font-size:20px; font-weight:700; }
+    .total-score {
+      background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(239,68,68,0.1));
+      border:1px solid rgba(245,158,11,0.3); border-radius:var(--radius);
+      padding:16px; text-align:center; margin-top:12px;
+    }
+    .total-score .ts-label { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--text-dim); }
+    .total-score .ts-val   { font-family:'Space Grotesk',sans-serif; font-size:36px; font-weight:700; color:var(--amber); }
+
+    /* ── Advance Year button ── */
+    .advance-btn {
+      width:100%; padding:20px; border:none; border-radius:var(--radius-lg);
+      background:linear-gradient(135deg,var(--amber),#ef4444);
+      color:white; font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700;
+      cursor:pointer; transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow:0 8px 32px rgba(245,158,11,0.35);
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      margin-bottom:16px; position:relative; overflow:hidden;
+    }
+    .advance-btn:hover { transform:translateY(-3px) scale(1.02); box-shadow:0 12px 40px rgba(245,158,11,0.5); }
+    .advance-btn:active { transform:scale(0.98); }
+    .advance-btn::before { content:''; position:absolute; inset:0; background:rgba(255,255,255,0); transition:var(--transition); }
+    .advance-btn:hover::before { background:rgba(255,255,255,0.08); }
+    .advance-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+    /* ── Feedback card ── */
+    .feedback-card {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:var(--radius-lg); padding:20px; margin-bottom:24px;
+      display:none;
+    }
+    .feedback-card.show { display:block; animation:fadeIn 0.5s ease forwards; }
+    .fb-rating { font-size:36px; margin-bottom:8px; }
+    .fb-title  { font-family:'Space Grotesk',sans-serif; font-size:18px; font-weight:700; margin-bottom:8px; }
+    .fb-text   { font-size:14px; color:var(--text-muted); line-height:1.7; }
+
+    /* ── Goals Tracker (game) ── */
+    .game-goal-row { display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+    .game-goal-row:last-child { border-bottom:none; }
+    .gg-icon  { font-size:22px; }
+    .gg-info  { flex:1; }
+    .gg-name  { font-size:13px; font-weight:600; }
+    .gg-age   { font-size:11px; color:var(--text-muted); }
+    .gg-badge { font-size:11px; font-weight:700; padding:3px 10px; border-radius:100px; }
+
+    /* ── Net worth chart ── */
+    #networth-canvas { width:100%; height:160px; display:block; }
+
+    /* ── Allocation warning ── */
+    .alloc-warning { font-size:13px; color:var(--rose); text-align:center; margin-top:8px; min-height:20px; }
+    .alloc-ok      { color:var(--emerald); }
+
+    /* ── Market event overlay ── */
+    .event-overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+      z-index:800; display:none; align-items:center; justify-content:center;
+    }
+    .event-overlay.show { display:flex; }
+    .event-splash {
+      max-width:440px; width:90%; background:var(--surface);
+      border-radius:var(--radius-xl); padding:40px;
+      border:2px solid var(--splash-color,var(--primary));
+      box-shadow:0 0 60px var(--splash-glow,var(--primary-glow));
+      text-align:center; animation:scaleIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .splash-icon  { font-size:64px; margin-bottom:16px; animation:floatY 2s ease-in-out infinite; }
+    .splash-title { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; margin-bottom:12px; }
+    .splash-desc  { font-size:15px; color:var(--text-muted); line-height:1.7; margin-bottom:24px; }
+    .splash-impact{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; margin-bottom:20px; }
+
+    @media(max-width:1024px){ .game-layout { grid-template-columns:1fr; } }
+    @media(max-width:600px) { .hud-strip { grid-template-columns:repeat(3,1fr); } }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="bg-canvas"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-4"></div></div>
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="fq-header">
+    <a href="mode-select.html" class="fq-logo">
+      <div class="fq-logo-icon">💰</div>
+      FinQuest
+    </a>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="badge badge-amber">🎮 Game Mode</span>
+      <span id="hdr-year" class="badge badge-primary">Year 1</span>
+      <button class="btn btn-ghost btn-sm" onclick="navigate('planning.html')">📊 Planning Mode</button>
+    </div>
+  </header>
+
+  <!-- Market Event Overlay -->
+  <div class="event-overlay" id="event-overlay">
+    <div class="event-splash" id="event-splash">
+      <div class="splash-icon" id="sp-icon">📉</div>
+      <div class="splash-title" id="sp-title">Market Event!</div>
+      <div class="splash-desc"  id="sp-desc">Something happened in the markets.</div>
+      <div class="splash-impact" id="sp-impact">-15%</div>
+      <button class="btn btn-primary btn-full" onclick="dismissEvent()">Continue →</button>
+    </div>
+  </div>
+
+  <div class="game-layout z1">
+
+    <!-- LEFT COLUMN -->
+    <div class="left-col">
+      <!-- HUD -->
+      <div class="hud-strip fade-in">
+        <div class="hud-box">
+          <div class="hud-label">Sim Year</div>
+          <div class="hud-val text-primary" id="hud-year">1</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Portfolio</div>
+          <div class="hud-val text-emerald" id="hud-portfolio">₹0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Total Return</div>
+          <div class="hud-val" id="hud-return">0%</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Goals Hit</div>
+          <div class="hud-val text-amber" id="hud-goals">0</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Score</div>
+          <div class="hud-val text-rose" id="hud-score">0</div>
+        </div>
+      </div>
+
+      <!-- Net Worth Chart -->
+      <div class="portfolio-card" style="margin-bottom:24px">
+        <div class="portfolio-header">
+          <h3>📈 Portfolio Growth</h3>
+          <span class="badge badge-emerald" id="chart-rate-badge">+0% this year</span>
+        </div>
+        <canvas id="networth-canvas"></canvas>
+      </div>
+
+      <!-- Portfolio Allocation -->
+      <div class="portfolio-card">
+        <div class="portfolio-header">
+          <h3>💼 Portfolio Allocation</h3>
+          <span id="alloc-total-badge" class="badge badge-primary">100%</span>
+        </div>
+        <div id="assets-container"></div>
+        <div class="alloc-warning" id="alloc-warning"></div>
+        <div style="margin-top:20px;display:flex;gap:12px">
+          <button class="btn btn-ghost btn-sm" onclick="randomizePortfolio()">🎲 Randomize</button>
+          <button class="btn btn-ghost btn-sm" onclick="balancedPortfolio()">⚖️ Balanced</button>
+          <button class="btn btn-ghost btn-sm" onclick="aggressivePortfolio()">🚀 Aggressive</button>
+        </div>
+      </div>
+
+      <!-- Feedback card -->
+      <div class="feedback-card" id="feedback-card">
+        <div class="fb-rating" id="fb-rating">🏆</div>
+        <div class="fb-title" id="fb-title">Strategy Analysis</div>
+        <div class="fb-text" id="fb-text">—</div>
+      </div>
+
+      <!-- Goals tracker -->
+      <div class="portfolio-card">
+        <div class="portfolio-header"><h3>🎯 Goal Tracker</h3></div>
+        <div id="game-goals-list"></div>
+      </div>
+
+      <!-- Market event feed -->
+      <div class="event-feed">
+        <h3>📡 Market Feed</h3>
+        <div id="market-feed"><div style="color:var(--text-dim);font-size:13px;text-align:center;padding:20px">Advance a year to see market events...</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="right-col" style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Donut Chart -->
+      <div class="portfolio-card">
+        <div class="portfolio-header"><h3>🍩 Allocation</h3></div>
+        <canvas id="donut-canvas" width="200" height="200"></canvas>
+      </div>
+
+      <!-- Score Panel -->
+      <div class="score-panel">
+        <h3>🏆 Score Breakdown</h3>
+        <div class="score-item">
+          <span class="score-item-label">🎯 Goals Achieved</span>
+          <span class="score-item-val text-emerald" id="score-goals">0</span>
+        </div>
+        <div class="score-item">
+          <span class="score-item-label">⚖️ Risk Management</span>
+          <span class="score-item-val text-primary" id="score-risk">0</span>
+        </div>
+        <div class="score-item">
+          <span class="score-item-label">🌍 Diversification</span>
+          <span class="score-item-val text-cyan" id="score-diversify">0</span>
+        </div>
+        <div class="score-item">
+          <span class="score-item-label">📈 Efficiency</span>
+          <span class="score-item-val text-amber" id="score-efficiency">0</span>
+        </div>
+        <div class="total-score">
+          <div class="ts-label">Total Score</div>
+          <div class="ts-val" id="total-score-val">0</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:4px" id="score-rank">—</div>
+        </div>
+      </div>
+
+      <!-- Advance year -->
+      <button class="advance-btn" id="advance-btn" onclick="advanceYear()">
+        ⏭️ Advance 1 Year
+      </button>
+      <button class="btn btn-ghost btn-full" onclick="resetGame()" style="margin-bottom:8px">🔄 Reset Simulation</button>
+
+      <!-- Quick tips -->
+      <div class="glass-flat" style="padding:16px">
+        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim);margin-bottom:10px">💡 Strategy Tips</div>
+        <div id="strategy-tip" style="font-size:13px;color:var(--text-muted);line-height:1.7">
+          Diversification is key. Don't put all your money in one asset class!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

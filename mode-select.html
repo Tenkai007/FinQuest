@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinQuest — Choose Your Mode</title>
+  <meta name="description" content="Choose between serious financial planning or the gamified portfolio simulator.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height: 100vh; display: flex; flex-direction: column; }
+
+    .mode-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 24px 60px;
+    }
+
+    .mode-title-section {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: 100px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+    }
+    .mode-title-section h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 20%, var(--violet) 60%, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 16px;
+    }
+    .mode-title-section p {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Mode cards */
+    .modes-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .mode-card {
+      position: relative;
+      border-radius: var(--radius-xl);
+      padding: 40px 36px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1.5px solid transparent;
+    }
+    .mode-card:hover { transform: translateY(-8px) scale(1.01); }
+    .mode-card:active { transform: translateY(-4px) scale(0.99); }
+
+    /* Serious card */
+    .mode-serious {
+      background: linear-gradient(145deg, rgba(15,15,30,0.95) 0%, rgba(20,20,45,0.9) 100%);
+      border-color: rgba(99,102,241,0.25);
+      box-shadow: 0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(99,102,241,0.1) inset;
+    }
+    .mode-serious:hover {
+      border-color: rgba(99,102,241,0.6);
+      box-shadow: 0 16px 64px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.15);
+    }
+
+    /* Game card */
+    .mode-game {
+      background: linear-gradient(145deg, rgba(30,10,50,0.95) 0%, rgba(15,5,30,0.9) 100%);
+      border-color: rgba(245,158,11,0.25);
+      box-shadow: 0 8px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(245,158,11,0.1) inset;
+    }
+    .mode-game:hover {
+      border-color: rgba(245,158,11,0.6);
+      box-shadow: 0 16px 64px rgba(0,0,0,0.6), 0 0 60px rgba(245,158,11,0.12);
+    }
+
+    /* Card background decoration */
+    .card-bg-deco {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+    }
+    .mode-serious .card-bg-deco { width: 280px; height: 280px; background: var(--primary); opacity: 0.08; top: -80px; right: -60px; }
+    .mode-game    .card-bg-deco { width: 280px; height: 280px; background: var(--amber); opacity: 0.08; bottom: -80px; left: -60px; }
+
+    .mode-card-icon {
+      width: 72px; height: 72px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      margin-bottom: 24px;
+      position: relative;
+    }
+    .mode-serious .mode-card-icon {
+      background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.15));
+      border: 1px solid rgba(99,102,241,0.3);
+      box-shadow: 0 0 32px rgba(99,102,241,0.2);
+    }
+    .mode-game .mode-card-icon {
+      background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(239,68,68,0.15));
+      border: 1px solid rgba(245,158,11,0.3);
+      box-shadow: 0 0 32px rgba(245,158,11,0.2);
+    }
+
+    .mode-card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .mode-serious .mode-card-tag { color: var(--primary); }
+    .mode-game    .mode-card-tag { color: var(--amber); }
+
+    .mode-card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .mode-card .mode-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 32px;
+    }
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text-muted);
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .feature-list li:last-child { border-bottom: none; }
+    .feature-list .feat-icon { font-size: 16px; }
+
+    .mode-cta {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .mode-serious .mode-cta {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: white;
+      box-shadow: 0 4px 24px var(--primary-glow);
+    }
+    .mode-serious .mode-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--primary-glow);
+    }
+    .mode-game .mode-cta {
+      background: linear-gradient(135deg, var(--amber), #ef4444);
+      color: white;
+      box-shadow: 0 4px 24px var(--amber-glow);
+    }
+    .mode-game .mode-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px var(--amber-glow);
+    }
+
+    /* OR divider */
+    .modes-or {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 5;
+    }
+    .or-pill {
+      background: var(--surface2);
+      border: 1px solid var(--card-border);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: var(--text-dim);
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+
+    /* Goals summary strip */
+    .goals-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 40px;
+      max-width: 700px;
+    }
+    .goals-strip .strip-label {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-right: 4px;
+    }
+    .goal-mini-chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 13px;
+      color: var(--text-muted);
+      animation: fadeIn 0.5s ease forwards;
+    }
+
+    /* Animated pulse ring on selected */
+    @keyframes pulseRing {
+      0%   { box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
+      100% { box-shadow: 0 0 0 20px rgba(99,102,241,0); }
+    }
+
+    /* Confetti effect placeholder */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 768px) {
+      .modes-row { grid-template-columns: 1fr; }
+      .modes-or { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="fq-header">
+    <a href="goals.html" class="fq-logo">
+      <div class="fq-logo-icon">💰</div>
+      FinQuest
+    </a>
+    <span id="user-info" style="font-size:14px;color:var(--text-muted)"></span>
+  </header>
+
+  <div class="mode-container z1">
+    <div class="mode-title-section fade-in">
+      <div class="mode-badge">🎯 One Engine, Two Modes</div>
+      <h1>How do you want<br>to plan?</h1>
+      <p>Same data. Same goals. Choose your style — switch anytime.</p>
+    </div>
+
+    <!-- Goals summary -->
+    <div class="goals-strip fade-in" id="goals-strip">
+      <span class="strip-label">Your goals →</span>
+    </div>
+
+    <!-- Mode cards -->
+    <div class="modes-row">
+      <!-- Serious Planning -->
+      <div class="mode-card mode-serious slide-in-left" id="mode-serious-card" onclick="selectMode('planning')">
+        <div class="card-bg-deco"></div>
+        <div class="mode-card-icon">📊</div>
+        <div class="mode-card-tag">📋 Serious Mode</div>
+        <h2>Financial Planning</h2>
+        <p class="mode-desc">Data-driven, structured planning with real projections, life events, and milestone tracking.</p>
+        <ul class="feature-list">
+          <li><span class="feat-icon">📈</span> Interactive wealth timeline</li>
+          <li><span class="feat-icon">🎯</span> Drag & drop milestones</li>
+          <li><span class="feat-icon">🔮</span> Forward life simulation</li>
+          <li><span class="feat-icon">⚠️</span> Shortfall indicators</li>
+          <li><span class="feat-icon">🤖</span> AI financial assistant</li>
+          <li><span class="feat-icon">🌐</span> Multilingual + voice</li>
+        </ul>
+        <button class="mode-cta">
+          <span>📊</span> Start Planning →
+        </button>
+      </div>
+
+      <!-- OR divider (hidden on mobile) -->
+      <div class="modes-or" style="position:relative">
+        <div style="position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(to bottom,transparent,rgba(255,255,255,0.08),transparent)"></div>
+        <div class="or-pill">OR</div>
+      </div>
+
+      <!-- Gamified Mode -->
+      <div class="mode-card mode-game slide-in-right" id="mode-game-card" onclick="selectMode('game')">
+        <div class="card-bg-deco"></div>
+        <div class="mode-card-icon">🎮</div>
+        <div class="mode-card-tag">🎲 Game Mode</div>
+        <h2>Portfolio Quest</h2>
+        <p class="mode-desc">Simulate real market chaos. Build a portfolio, survive crashes, earn points, and learn by doing.</p>
+        <ul class="feature-list">
+          <li><span class="feat-icon">📉</span> Market crashes & bull runs</li>
+          <li><span class="feat-icon">🏆</span> Score & achievement system</li>
+          <li><span class="feat-icon">🎲</span> Random life events</li>
+          <li><span class="feat-icon">📊</span> Strategy feedback cards</li>
+          <li><span class="feat-icon">⚡</span> Year-by-year simulation</li>
+          <li><span class="feat-icon">🔄</span> Switch to planning anytime</li>
+        </ul>
+        <button class="mode-cta">
+          <span>🎮</span> Play PortfolioQuest →
+        </button>
+      </div>
+    </div>
+
+    <p style="text-align:center;margin-top:28px;font-size:14px;color:var(--text-dim);">
+      💡 You can switch between modes anytime — your data syncs automatically.
+    </p>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initParticles();
+
+    const profile = FQ.profile;
+    const goals = FQ.goals;
+
+    if (profile) {
+      document.getElementById('user-info').textContent = `${profile.avatar || ''} ${profile.name} · ${goals.length} goals set`;
+    }
+
+    // Render goal chips
+    const strip = document.getElementById('goals-strip');
+    goals.forEach(g => {
+      const chip = document.createElement('div');
+      chip.className = 'goal-mini-chip';
+      chip.innerHTML = `<span>${g.icon}</span><span>${g.label}</span>`;
+      strip.appendChild(chip);
+    });
+
+    function selectMode(mode) {
+      FQ.setMode(mode);
+      const dest = mode === 'planning' ? 'planning.html' : 'game.html';
+      // Small celebration
+      launchConfetti();
+      setTimeout(() => navigate(dest), 900);
+    }
+
+    // Mini confetti
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const pieces = Array.from({length: 80}, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        w: Math.random() * 10 + 5,
+        h: Math.random() * 6 + 3,
+        color: ['#6366f1','#8b5cf6','#f59e0b','#10b981','#f43f5e','#06b6d4'][Math.floor(Math.random()*6)],
+        rot: Math.random() * 360,
+        dy: Math.random() * 4 + 2,
+        dx: (Math.random()-0.5) * 3,
+        drot: (Math.random()-0.5) * 6,
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          ctx.save();
+          ctx.translate(p.x + p.w/2, p.y + p.h/2);
+          ctx.rotate(p.rot * Math.PI/180);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, 1 - frame/60);
+          ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          ctx.restore();
+          p.x += p.dx; p.y += p.dy; p.rot += p.drot;
+        });
+        frame++;
+        if (frame < 60) requestAnimationFrame(draw);
+      }
+      draw();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinQuest — Your Financial Journey Starts Here</title>
+  <meta name="description" content="Plan your financial future with FinQuest — a powerful financial planning tool with a gamified simulator.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* ── Login Page Specific ── */
+    body { display: flex; min-height: 100vh; align-items: stretch; overflow: hidden; }
+
+    .login-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 60px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .login-right {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .login-form-card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .brand-hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .brand-logo {
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 40px var(--primary-glow);
+      animation: floatY 3s ease-in-out infinite;
+    }
+    .brand-hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 34px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 30%, var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .brand-hero p {
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .form-card {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: var(--radius-xl);
+      padding: 40px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.07) inset;
+    }
+
+    .tab-switcher {
+      display: flex;
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      color: white;
+      box-shadow: 0 4px 16px var(--primary-glow);
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
+    .social-btn {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: var(--transition);
+    }
+    .social-btn:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    /* Right Side — Hero Visual */
+    .hero-visual {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px;
+      position: relative;
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #fff 20%, var(--violet) 60%, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .hero-subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.7;
+      max-width: 420px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 36px;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--text-muted);
+      animation: fadeIn 0.8s ease forwards;
+    }
+    .pill span:first-child { font-size: 16px; }
+
+    /* Floating stat cards */
+    .stat-float {
+      position: absolute;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      font-size: 13px;
+      box-shadow: var(--shadow-float);
+    }
+    .stat-float .sf-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-float .sf-label { color: var(--text-muted); margin-top: 2px; }
+    .sf1 { top: 15%; right: 8%; animation: floatY 4s ease-in-out infinite; }
+    .sf2 { top: 45%; left: 5%; animation: floatY 4s ease-in-out infinite 1.5s; }
+    .sf3 { bottom: 15%; right: 12%; animation: floatY 4s ease-in-out infinite 3s; }
+
+    .right-divider {
+      position: absolute;
+      left: 0; top: 10%; bottom: 10%;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.08), transparent);
+    }
+
+    #signup-form { display: none; }
+
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .login-right { display: none; }
+      .login-left { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="blob blob-4"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- LEFT — Form Side -->
+  <div class="login-left fade-in z1">
+    <div class="login-form-card">
+      <div class="brand-hero">
+        <div class="brand-logo">💰</div>
+        <h1>FinQuest</h1>
+        <p>Your financial journey, gamified</p>
+      </div>
+
+      <div class="form-card">
+        <!-- Tab switcher -->
+        <div class="tab-switcher">
+          <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+          <button class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="email" class="fq-input" id="login-email" placeholder=" " autocomplete="email" required>
+              <label for="login-email">Email address</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="password" class="fq-input" id="login-password" placeholder=" " autocomplete="current-password" required>
+              <label for="login-password">Password</label>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;margin-bottom:18px;">
+            <a href="#" style="font-size:13px;color:var(--primary);text-decoration:none;">Forgot password?</a>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="login-btn">
+            <span>Continue to FinQuest</span>
+            <span>→</span>
+          </button>
+        </form>
+
+        <!-- Signup Form -->
+        <form id="signup-form" onsubmit="handleSignup(event)">
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="text" class="fq-input" id="signup-name" placeholder=" " required>
+              <label for="signup-name">Full name</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="email" class="fq-input" id="signup-email" placeholder=" " required>
+              <label for="signup-email">Email address</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="input-wrap">
+              <input type="password" class="fq-input" id="signup-password" placeholder=" " required>
+              <label for="signup-password">Create password</label>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg">
+            <span>Start My Journey 🚀</span>
+          </button>
+        </form>
+
+        <div class="divider">or continue with</div>
+        <button class="social-btn" onclick="handleGoogleLogin()">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+          Continue with Google
+        </button>
+
+        <p style="text-align:center;margin-top:20px;font-size:13px;color:var(--text-dim);">
+          By continuing, you agree to our <a href="#" style="color:var(--primary);text-decoration:none;">Terms</a> & <a href="#" style="color:var(--primary);text-decoration:none;">Privacy Policy</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT — Hero Visual -->
+  <div class="login-right z1">
+    <div class="right-divider"></div>
+    <div class="hero-visual">
+      <p class="badge badge-primary" style="margin-bottom:20px;">✨ Smart Financial Planning</p>
+      <h2 class="hero-title">Plan Today.<br>Win Tomorrow.</h2>
+      <p class="hero-subtitle">Set goals, simulate the future, play the market — all in one beautifully designed platform.</p>
+
+      <div class="feature-pills">
+        <div class="pill" style="animation-delay:0.1s"><span>📊</span><span>Real Planning</span></div>
+        <div class="pill" style="animation-delay:0.2s"><span>🎮</span><span>Gamified Mode</span></div>
+        <div class="pill" style="animation-delay:0.3s"><span>🤖</span><span>AI Assistant</span></div>
+        <div class="pill" style="animation-delay:0.4s"><span>📈</span><span>Life Simulation</span></div>
+        <div class="pill" style="animation-delay:0.5s"><span>🏆</span><span>Goal Tracker</span></div>
+        <div class="pill" style="animation-delay:0.6s"><span>🔮</span><span>Future Vision</span></div>
+      </div>
+    </div>
+
+    <!-- Floating stat cards -->
+    <div class="stat-float sf1">
+      <div class="sf-num text-emerald">₹2.4Cr</div>
+      <div class="sf-label">Projected at 60</div>
+    </div>
+    <div class="stat-float sf2">
+      <div class="sf-num text-primary">87%</div>
+      <div class="sf-label">Goals on track</div>
+    </div>
+    <div class="stat-float sf3">
+      <div class="sf-num text-amber">🏆 Level 12</div>
+      <div class="sf-label">Finance Master</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initParticles();
+
+    function switchTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').style.display = isLogin ? 'block' : 'none';
+      document.getElementById('signup-form').style.display = isLogin ? 'none' : 'block';
+      document.getElementById('tab-login').classList.toggle('active', isLogin);
+      document.getElementById('tab-signup').classList.toggle('active', !isLogin);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      if (!email || !password) return showToast('Please fill all fields', 'error');
+
+      const btn = document.getElementById('login-btn');
+      btn.innerHTML = '<span class="spin">⟳</span> Signing in...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        FQ.setUser({ email, name: email.split('@')[0] });
+        showToast('Welcome back! 🎉', 'success');
+        const profile = FQ.profile;
+        setTimeout(() => navigate(profile && profile.name ? 'goals.html' : 'onboarding.html'), 600);
+      }, 1200);
+    }
+
+    function handleSignup(e) {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      if (!name || !email || !password) return showToast('Please fill all fields', 'error');
+      if (password.length < 6) return showToast('Password must be 6+ characters', 'error');
+
+      FQ.setUser({ email, name });
+      showToast('Account created! Let\'s set up your profile 🚀', 'success');
+      setTimeout(() => navigate('onboarding.html'), 800);
+    }
+
+    function handleGoogleLogin() {
+      showToast('Signing in with Google...', 'info');
+      setTimeout(() => {
+        FQ.setUser({ email: 'demo@finquest.in', name: 'Demo User' });
+        const profile = FQ.profile;
+        setTimeout(() => navigate(profile && profile.name ? 'goals.html' : 'onboarding.html'), 800);
+      }, 1000);
+    }
+  </script>
+</body>
+</html>
+<script>
+function initParticles(){ }
+function showToast(){ }
+const FQ = {
+  setUser: ()=>{},
+  profile: {}
+};
+</script>

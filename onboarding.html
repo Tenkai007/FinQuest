@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinQuest — Tell Us About Yourself</title>
+  <meta name="description" content="Set up your financial profile to get personalized planning and simulations.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ob-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 24px 60px;
+    }
+
+    .ob-card {
+      width: 100%;
+      max-width: 580px;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: var(--radius-xl);
+      padding: 48px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Step header */
+    .step-header {
+      margin-bottom: 36px;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .step-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Steps nav */
+    .steps-nav {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 40px;
+      justify-content: center;
+    }
+
+    /* Form step content */
+    .step-content {
+      display: none;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .step-content.active {
+      display: block;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    /* Risk slider */
+    .risk-labels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .risk-bar {
+      height: 8px;
+      border-radius: 100px;
+      background: linear-gradient(90deg, var(--emerald), var(--amber), var(--rose));
+      margin-bottom: 8px;
+    }
+
+    /* Avatar picker */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .avatar-option {
+      width: 100%;
+      aspect-ratio: 1;
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      transition: var(--transition-bounce);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .avatar-option:hover {
+      transform: scale(1.1);
+      border-color: var(--primary);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.15);
+      transform: scale(1.1);
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* Summary review */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .summary-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .summary-item .si-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .summary-item .si-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    /* Navigation buttons */
+    .ob-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 32px;
+      gap: 12px;
+    }
+
+    /* Progress ring */
+    .progress-ring {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    select.fq-input {
+      appearance: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 600px) {
+      .ob-card {
+        padding: 28px 20px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .avatar-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="fq-header">
+    <a href="index.html" class="fq-logo">
+      <div class="fq-logo-icon">💰</div>
+      FinQuest
+    </a>
+    <div class="progress-ring">
+      <div class="progress-track" style="width:160px;">
+        <div class="progress-fill" id="header-progress" style="width:25%"></div>
+      </div>
+      <span id="step-counter">Step 1 of 4</span>
+    </div>
+  </header>
+
+  <div class="ob-container z1">
+    <div class="ob-card fade-in">
+
+      <!-- Steps indicator -->
+      <div class="steps-nav">
+        <div class="step-item">
+          <div class="step-dot active" id="sdot-1">1</div>
+          <div class="step-line" id="sline-1"></div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot" id="sdot-2">2</div>
+          <div class="step-line" id="sline-2"></div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot" id="sdot-3">3</div>
+          <div class="step-line" id="sline-3"></div>
+        </div>
+        <div class="step-item">
+          <div class="step-dot" id="sdot-4">4</div>
+        </div>
+      </div>
+
+      <!-- STEP 1 — Basic Info -->
+      <div class="step-content active" id="step-1">
+        <div class="step-header">
+          <div class="step-label">Step 1 · About You</div>
+          <div class="step-title">Who are we planning for? 👤</div>
+          <div class="step-desc">Tell us a bit about yourself so we can personalize your financial journey.</div>
+        </div>
+        <div class="form-group">
+          <div class="input-wrap">
+            <input type="text" class="fq-input" id="ob-name" placeholder=" ">
+            <label for="ob-name">Full name</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <input type="date" class="fq-input" id="ob-dob" placeholder=" ">
+              <label for="ob-dob" style="top:0;font-size:11px;color:var(--primary)">Date of Birth</label>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <select class="fq-input" id="ob-city">
+                <option value="" disabled selected>— Select city —</option>
+                <option>Mumbai</option>
+                <option>Delhi</option>
+                <option>Bengaluru</option>
+                <option>Hyderabad</option>
+                <option>Chennai</option>
+                <option>Pune</option>
+                <option>Kolkata</option>
+                <option>Ahmedabad</option>
+                <option>Other</option>
+              </select>
+              <label for="ob-city" style="top:0;font-size:11px;color:var(--primary)">City</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Pick your avatar</p>
+          <div class="avatar-grid">
+            <div class="avatar-option selected" data-av="🦁" onclick="selectAvatar(this)">🦁</div>
+            <div class="avatar-option" data-av="🐯" onclick="selectAvatar(this)">🐯</div>
+            <div class="avatar-option" data-av="🦊" onclick="selectAvatar(this)">🦊</div>
+            <div class="avatar-option" data-av="🐺" onclick="selectAvatar(this)">🐺</div>
+            <div class="avatar-option" data-av="🦅" onclick="selectAvatar(this)">🦅</div>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <div></div>
+          <button class="btn btn-primary" onclick="nextStep(1)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 — Financial Info -->
+      <div class="step-content" id="step-2">
+        <div class="step-header">
+          <div class="step-label">Step 2 · Your Finances</div>
+          <div class="step-title">Let's talk numbers 💼</div>
+          <div class="step-desc">Don't worry — all data stays on your device. No account needed.</div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <input type="number" class="fq-input" id="ob-salary" placeholder=" " min="0">
+              <label for="ob-salary">Monthly Salary (₹)</label>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <input type="number" class="fq-input" id="ob-expenses" placeholder=" " min="0">
+              <label for="ob-expenses">Monthly Expenses (₹)</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <input type="number" class="fq-input" id="ob-savings" placeholder=" " min="0">
+              <label for="ob-savings">Current Savings (₹)</label>
+            </div>
+          </div>
+          <div class="form-group" style="margin:0">
+            <div class="input-wrap">
+              <select class="fq-input" id="ob-employment">
+                <option value="" disabled selected>— Select type —</option>
+                <option value="salaried">Salaried</option>
+                <option value="self-employed">Self-Employed</option>
+                <option value="business">Business Owner</option>
+                <option value="freelancer">Freelancer</option>
+                <option value="student">Student</option>
+              </select>
+              <label for="ob-employment" style="top:0;font-size:11px;color:var(--primary)">Employment Type</label>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="input-wrap">
+            <input type="number" class="fq-input" id="ob-liabilities" placeholder=" " min="0">
+            <label for="ob-liabilities">Total Loans / Liabilities (₹)</label>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn btn-ghost" onclick="prevStep(2)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(2)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3 — Risk Profile -->
+      <div class="step-content" id="step-3">
+        <div class="step-header">
+          <div class="step-label">Step 3 · Risk Appetite</div>
+          <div class="step-title">How much risk can you handle? 🎯</div>
+          <div class="step-desc">This shapes your investment strategy and simulation scenarios.</div>
+        </div>
+        <div class="form-group">
+          <div class="risk-bar"></div>
+          <input type="range" class="fq-range" id="ob-risk" min="1" max="10" value="5"
+            oninput="updateRiskDisplay(this.value)">
+          <div class="risk-labels">
+            <span>🐢 Conservative</span>
+            <span>⚖️ Balanced</span>
+            <span>🚀 Aggressive</span>
+          </div>
+        </div>
+        <div class="glass-flat" id="risk-desc-box" style="padding:20px;margin-top:24px;">
+          <div style="font-size:24px;margin-bottom:8px" id="risk-icon">⚖️</div>
+          <div style="font-size:17px;font-weight:700;margin-bottom:6px" id="risk-title">Balanced Investor</div>
+          <div style="font-size:14px;color:var(--text-muted);line-height:1.6" id="risk-body">You seek steady growth with
+            moderate risk. A mix of equity and debt will suit you perfectly — think 60% stocks, 40% bonds.</div>
+          <div style="margin-top:12px">
+            <span class="badge badge-primary" id="risk-return">Expected: 10–13% p.a.</span>
+          </div>
+        </div>
+        <div class="form-group mt-3">
+          <div class="input-wrap">
+            <select class="fq-input" id="ob-horizon">
+              <option value="" disabled selected>— Select horizon —</option>
+              <option value="3">Short term (1–3 years)</option>
+              <option value="7">Medium term (3–7 years)</option>
+              <option value="15">Long term (7–15 years)</option>
+              <option value="30">Very long term (15+ years)</option>
+            </select>
+            <label for="ob-horizon" style="top:0;font-size:11px;color:var(--primary)">Investment Horizon</label>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn btn-ghost" onclick="prevStep(3)">← Back</button>
+          <button class="btn btn-primary" onclick="nextStep(3)">Next Step →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 — Review -->
+      <div class="step-content" id="step-4">
+        <div class="step-header">
+          <div class="step-label">Step 4 · Review</div>
+          <div class="step-title">Everything looks great! 🎉</div>
+          <div class="step-desc">Here's a summary of your profile. You can update this anytime.</div>
+        </div>
+        <div class="summary-grid" id="summary-grid">
+          <!-- dynamically filled -->
+        </div>
+        <div class="glass-flat" style="padding:16px;margin-top:16px;display:flex;align-items:center;gap:14px;">
+          <div style="font-size:36px" id="summary-avatar">🦁</div>
+          <div>
+            <div style="font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.8px">Your Profile
+            </div>
+            <div style="font-size:18px;font-weight:700" id="summary-name">—</div>
+            <div style="font-size:13px;color:var(--text-muted)" id="summary-tagline">—</div>
+          </div>
+        </div>
+        <div class="ob-nav">
+          <button class="btn btn-ghost" onclick="prevStep(4)">← Back</button>
+          <button class="btn btn-primary btn-lg" onclick="saveProfile()">
+            <span>Set My Goals 🎯</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initParticles();
+    let currentStep = 1;
+    let selectedAvatar = '🦁';
+
+    function selectAvatar(el) {
+      document.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+      el.classList.add('selected');
+      selectedAvatar = el.dataset.av;
+    }
+
+    const riskProfiles = {
+      low: { icon: '🐢', title: 'Conservative Investor', body: 'Safety first! You prefer stable, low-risk instruments — FDs, government bonds, debt funds.', ret: 'Expected: 6–9% p.a.', color: 'var(--emerald)' },
+      med: { icon: '⚖️', title: 'Balanced Investor', body: 'You seek steady growth with moderate risk. A balanced mix of equity and debt will suit you.', ret: 'Expected: 10–13% p.a.', color: 'var(--primary)' },
+      high: { icon: '🚀', title: 'Aggressive Investor', body: 'High risk, high reward! You believe in equity-heavy portfolios, crypto, and growth stocks.', ret: 'Expected: 14–20% p.a.', color: 'var(--rose)' },
+    };
+
+    function updateRiskDisplay(val) {
+      val = +val;
+      const profile = val <= 3 ? riskProfiles.low : val <= 7 ? riskProfiles.med : riskProfiles.high;
+      document.getElementById('risk-icon').textContent = profile.icon;
+      document.getElementById('risk-title').textContent = profile.title;
+      document.getElementById('risk-body').textContent = profile.body;
+      document.getElementById('risk-return').textContent = profile.ret;
+      document.getElementById('risk-return').style.color = profile.color;
+    }
+
+    function updateStepIndicator(step) {
+      for (let i = 1; i <= 4; i++) {
+        const dot = document.getElementById('sdot-' + i);
+        dot.classList.remove('active', 'done');
+        if (i < step) dot.classList.add('done');
+        if (i === step) dot.classList.add('active');
+        if (i < 4) {
+          const line = document.getElementById('sline-' + i);
+          line.classList.toggle('done', i < step);
+        }
+      }
+      const pct = ((step - 1) / 3 * 100) + '%';
+      document.getElementById('header-progress').style.width = pct;
+      document.getElementById('step-counter').textContent = `Step ${step} of 4`;
+    }
+
+    function nextStep(from) {
+      if (!validateStep(from)) return;
+      currentStep = from + 1;
+      document.getElementById('step-' + from).classList.remove('active');
+      document.getElementById('step-' + currentStep).classList.add('active');
+      updateStepIndicator(currentStep);
+      if (currentStep === 4) buildSummary();
+    }
+
+    function prevStep(from) {
+      currentStep = from - 1;
+      document.getElementById('step-' + from).classList.remove('active');
+      document.getElementById('step-' + currentStep).classList.add('active');
+      updateStepIndicator(currentStep);
+    }
+
+    function validateStep(step) {
+      if (step === 1) {
+        if (!document.getElementById('ob-name').value) { showToast('Please enter your name', 'error'); return false; }
+        if (!document.getElementById('ob-dob').value) { showToast('Please enter your date of birth', 'error'); return false; }
+        return true;
+      }
+      if (step === 2) {
+        const salary = +document.getElementById('ob-salary').value;
+        const expenses = +document.getElementById('ob-expenses').value;
+        if (!salary || salary <= 0) { showToast('Please enter your monthly salary', 'error'); return false; }
+        if (expenses >= salary) { showToast('Expenses can\'t exceed salary!', 'error'); return false; }
+        return true;
+      }
+      if (step === 3) {
+        if (!document.getElementById('ob-horizon').value) { showToast('Please select your investment horizon', 'error'); return false; }
+        return true;
+      }
+      return true;
+    }
+
+    function buildSummary() {
+      const dob = document.getElementById('ob-dob').value;
+      const age = getAge(dob);
+      const salary = +document.getElementById('ob-salary').value;
+      const expenses = +document.getElementById('ob-expenses').value;
+      const savings = +document.getElementById('ob-savings').value || 0;
+      const risk = +document.getElementById('ob-risk').value;
+      const rp = risk <= 3 ? 'Conservative 🐢' : risk <= 7 ? 'Balanced ⚖️' : 'Aggressive 🚀';
+      const monthlySavings = salary - expenses;
+
+      document.getElementById('summary-avatar').textContent = selectedAvatar;
+      const name = document.getElementById('ob-name').value;
+      document.getElementById('summary-name').textContent = name;
+      document.getElementById('summary-tagline').textContent = `Age ${age} · ${rp}`;
+
+      const items = [
+        { label: 'Current Age', value: `${age} years` },
+        { label: 'Monthly Salary', value: formatCurrency(salary) },
+        { label: 'Monthly Savings', value: formatCurrency(monthlySavings) },
+        { label: 'Current Corpus', value: formatCurrency(savings, true) },
+        { label: 'Risk Profile', value: rp },
+        { label: 'City', value: document.getElementById('ob-city').value || '—' },
+      ];
+      const grid = document.getElementById('summary-grid');
+      grid.innerHTML = items.map(it => `
+        <div class="summary-item">
+          <div class="si-label">${it.label}</div>
+          <div class="si-value">${it.value}</div>
+        </div>
+      `).join('');
+    }
+
+    function saveProfile() {
+      const profile = {
+        name: document.getElementById('ob-name').value,
+        dob: document.getElementById('ob-dob').value,
+        age: getAge(document.getElementById('ob-dob').value),
+        city: document.getElementById('ob-city').value || '',
+        salary: +document.getElementById('ob-salary').value,
+        expenses: +document.getElementById('ob-expenses').value,
+        savings: +document.getElementById('ob-savings').value || 0,
+        liabilities: +document.getElementById('ob-liabilities').value || 0,
+        employment: document.getElementById('ob-employment').value,
+        risk: +document.getElementById('ob-risk').value,
+        horizon: +document.getElementById('ob-horizon').value,
+        avatar: selectedAvatar,
+      };
+      FQ.setProfile(profile);
+      showToast('Profile saved! Now set your goals 🎯', 'success');
+      setTimeout(() => navigate('goals.html'), 800);
+    }
+  </script>
+</body>
+
+</html>

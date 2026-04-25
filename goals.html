@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinQuest — Set Your Goals</title>
+  <meta name="description" content="Choose your financial goals and set target ages and amounts.">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { min-height: 100vh; }
+
+    .goals-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 24px 80px;
+    }
+
+    .goals-header {
+      text-align: center;
+      margin-bottom: 56px;
+    }
+    .goals-header .subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+    .goals-header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 20%, var(--violet) 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+    .goals-header p {
+      color: var(--text-muted);
+      font-size: 17px;
+      max-width: 500px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* Goals grid */
+    .goals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 48px;
+    }
+
+    .goal-card {
+      position: relative;
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      cursor: pointer;
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      text-align: center;
+      overflow: hidden;
+    }
+    .goal-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--glow-color, rgba(99,102,241,0.1));
+      opacity: 0;
+      transition: var(--transition);
+    }
+    .goal-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      border-color: var(--glow-color, var(--primary));
+      box-shadow: 0 0 30px var(--glow-color, var(--primary-glow));
+    }
+    .goal-card:hover::before { opacity: 1; }
+    .goal-card.selected {
+      border-color: var(--glow-color, var(--primary));
+      background: rgba(99,102,241,0.1);
+      transform: translateY(-4px);
+    }
+    .goal-card.selected::before { opacity: 1; }
+    .goal-card.selected .goal-check { opacity: 1; transform: scale(1); }
+
+    .goal-icon {
+      font-size: 48px;
+      margin-bottom: 14px;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .goal-card:hover .goal-icon { transform: scale(1.2) rotate(-5deg); }
+
+    .goal-name {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .goal-default-cost {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .goal-check {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    /* Selected goals chips */
+    .selected-section {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+    .selected-section h3 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 44px;
+      align-items: center;
+    }
+    .goal-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 100px;
+      background: rgba(99,102,241,0.15);
+      border: 1px solid rgba(99,102,241,0.3);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: var(--transition);
+      animation: scaleIn 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards;
+    }
+    .goal-chip:hover { background: rgba(244,63,94,0.15); border-color: var(--rose); }
+    .chip-remove { font-size: 16px; color: var(--text-dim); transition: var(--transition); }
+    .goal-chip:hover .chip-remove { color: var(--rose); transform: rotate(45deg); }
+
+    .empty-chips {
+      color: var(--text-dim);
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    /* Bottom CTA */
+    .goals-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+    }
+    .goals-count {
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+    .goals-count strong { color: var(--text); }
+
+    /* Modal */
+    .modal-overlay { display: none; }
+    .modal-overlay.show { display: flex; }
+
+    .age-slider-display {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 64px;
+      font-weight: 700;
+      text-align: center;
+      background: linear-gradient(135deg, var(--primary), var(--violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin: 12px 0;
+    }
+
+    .cost-presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .preset-btn {
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .preset-btn:hover { background: rgba(99,102,241,0.15); border-color: var(--primary); color: var(--primary); }
+
+    @media (max-width: 600px) {
+      .goals-grid { grid-template-columns: repeat(2, 1fr); }
+      .goals-footer { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles-canvas"></canvas>
+  <div class="bg-canvas">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+  <div class="bg-grid"></div>
+
+  <!-- Header -->
+  <header class="fq-header">
+    <a href="onboarding.html" class="fq-logo">
+      <div class="fq-logo-icon">💰</div>
+      FinQuest
+    </a>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span id="user-greeting" class="text-muted" style="font-size:14px"></span>
+    </div>
+  </header>
+
+  <div class="goals-container z1 fade-in">
+    <div class="goals-header">
+      <div class="subtitle">🎯 Goal Planning</div>
+      <h1>What are you working<br>towards?</h1>
+      <p>Select all goals that matter to you. We'll build a personalised plan around them.</p>
+    </div>
+
+    <!-- Goal cards grid -->
+    <div class="goals-grid" id="goals-grid">
+      <!-- injected by JS -->
+    </div>
+
+    <!-- Selected goals -->
+    <div class="selected-section">
+      <h3>✅ My Selected Goals (<span id="selected-count">0</span>)</h3>
+      <div class="chips-row" id="chips-row">
+        <span class="empty-chips">Click goals above to add them here...</span>
+      </div>
+    </div>
+
+    <div class="goals-footer">
+      <div class="goals-count">
+        <strong id="footer-count">0</strong> goals selected
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="proceedToMode()" id="proceed-btn" disabled style="opacity:0.5;cursor:not-allowed">
+        <span>Choose Your Mode</span> <span>→</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Goal Detail Modal -->
+  <div class="modal-overlay" id="goal-modal">
+    <div class="modal-box">
+      <div style="text-align:center;margin-bottom:24px">
+        <div style="font-size:56px;margin-bottom:8px" id="modal-icon">🏠</div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700" id="modal-title">Buy a House</h2>
+        <p style="font-size:14px;color:var(--text-muted);margin-top:6px">Set your target age and estimated cost</p>
+      </div>
+
+      <div style="margin-bottom:24px">
+        <label style="font-size:14px;color:var(--text-muted);display:block;margin-bottom:8px;font-weight:500">
+          🎂 Target Age — <span id="age-label">30</span> years old
+        </label>
+        <div class="age-slider-display" id="age-display">30</div>
+        <input type="range" class="fq-range w-full" id="modal-age" min="18" max="75" value="30" oninput="updateAgeDisplay(this.value)">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-top:4px">
+          <span>18 yrs</span><span>75 yrs</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px">
+        <label style="font-size:14px;color:var(--text-muted);display:block;margin-bottom:8px;font-weight:500">
+          💰 Estimated Cost
+        </label>
+        <div class="input-wrap">
+          <input type="number" class="fq-input" id="modal-cost" placeholder=" " min="0">
+          <label for="modal-cost" style="top:0;font-size:11px;color:var(--primary)">Amount in ₹</label>
+        </div>
+        <div class="cost-presets" id="cost-presets"></div>
+      </div>
+
+      <div style="margin-bottom:24px">
+        <label style="font-size:14px;color:var(--text-muted);display:block;margin-bottom:8px;font-weight:500">
+          📝 Notes (optional)
+        </label>
+        <textarea class="fq-input" id="modal-notes" rows="2" placeholder="Any specific details about this goal..." style="resize:vertical;min-height:60px;padding-top:12px"></textarea>
+      </div>
+
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" style="flex:2" id="modal-confirm-btn" onclick="confirmGoal()">
+          ✓ Add This Goal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Goal Modal -->
+  <div class="modal-overlay" id="custom-modal">
+    <div class="modal-box">
+      <div style="margin-bottom:24px">
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px">✏️ Custom Goal</h2>
+        <p style="font-size:14px;color:var(--text-muted)">Define your own unique financial goal</p>
+      </div>
+      <div class="form-group">
+        <div class="input-wrap">
+          <input type="text" class="fq-input" id="custom-name" placeholder=" ">
+          <label for="custom-name">Goal name</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label style="font-size:14px;color:var(--text-muted);display:block;margin-bottom:8px">🎂 Target Age: <span id="custom-age-label">35</span></label>
+        <div class="age-slider-display" id="custom-age-display">35</div>
+        <input type="range" class="fq-range w-full" id="custom-age" min="18" max="75" value="35" oninput="document.getElementById('custom-age-label').textContent=this.value;document.getElementById('custom-age-display').textContent=this.value">
+      </div>
+      <div class="form-group">
+        <div class="input-wrap">
+          <input type="number" class="fq-input" id="custom-cost" placeholder=" " min="0">
+          <label for="custom-cost">Estimated cost (₹)</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-ghost" style="flex:1" onclick="document.getElementById('custom-modal').classList.remove('show')">Cancel</button>
+        <button class="btn btn-primary" style="flex:2" onclick="addCustomGoal()">✓ Add Goal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    initParticles();
+
+    let selectedGoals = [];
+    let currentModalKey = null;
+
+    // Set greeting
+    const profile = FQ.profile;
+    if (profile && profile.name) {
+      document.getElementById('user-greeting').textContent = `Hi, ${profile.avatar || '👋'} ${profile.name.split(' ')[0]}!`;
+    }
+
+    // Load existing goals
+    selectedGoals = FQ.goals || [];
+
+    // Build goal cards
+    const goalKeys = ['house','car','education','wedding','travel','business','child','retire','other'];
+    const grid = document.getElementById('goals-grid');
+
+    goalKeys.forEach(key => {
+      const meta = GOAL_META[key];
+      const card = document.createElement('div');
+      card.className = 'goal-card' + (selectedGoals.find(g=>g.key===key) ? ' selected' : '');
+      card.style.setProperty('--glow-color', meta.color + '44');
+      card.id = 'card-' + key;
+      card.innerHTML = `
+        <div class="goal-check">✓</div>
+        <span class="goal-icon">${meta.icon}</span>
+        <div class="goal-name">${meta.label}</div>
+        <div class="goal-default-cost">${formatCurrency(meta.defaultCost, true)}</div>
+      `;
+      card.onclick = () => key === 'other' ? openCustomModal() : openGoalModal(key);
+      grid.appendChild(card);
+    });
+
+    renderChips();
+
+    function openGoalModal(key) {
+      currentModalKey = key;
+      const meta = GOAL_META[key];
+      const existing = selectedGoals.find(g => g.key === key);
+      const age = profile ? Math.min(75, Math.max(18, (profile.age || 25) + 10)) : 35;
+      const targetAge = existing ? existing.targetAge : age;
+      const cost = existing ? existing.cost : meta.defaultCost;
+
+      document.getElementById('modal-icon').textContent = meta.icon;
+      document.getElementById('modal-title').textContent = meta.label;
+      document.getElementById('modal-age').value = targetAge;
+      document.getElementById('age-display').textContent = targetAge;
+      document.getElementById('age-label').textContent = targetAge;
+      document.getElementById('modal-cost').value = cost;
+      document.getElementById('modal-notes').value = existing?.notes || '';
+
+      // Cost presets
+      const presets = [meta.defaultCost * 0.5, meta.defaultCost, meta.defaultCost * 2, meta.defaultCost * 3];
+      document.getElementById('cost-presets').innerHTML = presets.map(p =>
+        `<button class="preset-btn" onclick="document.getElementById('modal-cost').value=${p}">
+          ${formatCurrency(p, true)}
+        </button>`
+      ).join('');
+
+      document.getElementById('goal-modal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('goal-modal').classList.remove('show');
+      currentModalKey = null;
+    }
+
+    function updateAgeDisplay(val) {
+      document.getElementById('age-display').textContent = val;
+      document.getElementById('age-label').textContent = val;
+    }
+
+    function confirmGoal() {
+      const age = +document.getElementById('modal-age').value;
+      const cost = +document.getElementById('modal-cost').value;
+      const notes = document.getElementById('modal-notes').value;
+
+      if (!cost || cost <= 0) { showToast('Please enter the estimated cost', 'error'); return; }
+      if (profile && age <= (profile.age || 25)) { showToast('Target age must be greater than your current age!', 'error'); return; }
+
+      const meta = GOAL_META[currentModalKey];
+      const existingIdx = selectedGoals.findIndex(g => g.key === currentModalKey);
+      const goalObj = { key: currentModalKey, label: meta.label, icon: meta.icon, color: meta.color, targetAge: age, cost, notes };
+
+      if (existingIdx >= 0) selectedGoals[existingIdx] = goalObj;
+      else selectedGoals.push(goalObj);
+
+      document.getElementById('card-' + currentModalKey).classList.add('selected');
+      renderChips();
+      FQ.setGoals(selectedGoals);
+      closeModal();
+      showToast(`${meta.icon} ${meta.label} added!`, 'success');
+    }
+
+    function openCustomModal() {
+      document.getElementById('custom-modal').classList.add('show');
+    }
+
+    function addCustomGoal() {
+      const name = document.getElementById('custom-name').value.trim();
+      const age  = +document.getElementById('custom-age').value;
+      const cost = +document.getElementById('custom-cost').value;
+      if (!name) { showToast('Enter a goal name', 'error'); return; }
+      if (!cost)  { showToast('Enter the estimated cost', 'error'); return; }
+
+      const goalObj = { key: 'other_' + Date.now(), label: name, icon: '⭐', color: '#94a3b8', targetAge: age, cost, notes: '' };
+      selectedGoals.push(goalObj);
+      renderChips();
+      FQ.setGoals(selectedGoals);
+      document.getElementById('custom-modal').classList.remove('show');
+      showToast(`⭐ "${name}" added!`, 'success');
+    }
+
+    function removeGoal(key) {
+      selectedGoals = selectedGoals.filter(g => g.key !== key);
+      const card = document.getElementById('card-' + key);
+      if (card) card.classList.remove('selected');
+      renderChips();
+      FQ.setGoals(selectedGoals);
+    }
+
+    function renderChips() {
+      const row = document.getElementById('chips-row');
+      const count = selectedGoals.length;
+      document.getElementById('selected-count').textContent = count;
+      document.getElementById('footer-count').textContent = count;
+      const btn = document.getElementById('proceed-btn');
+      btn.disabled = count === 0;
+      btn.style.opacity = count === 0 ? '0.5' : '1';
+      btn.style.cursor = count === 0 ? 'not-allowed' : 'pointer';
+
+      if (count === 0) {
+        row.innerHTML = '<span class="empty-chips">Click goals above to add them here...</span>';
+        return;
+      }
+      row.innerHTML = selectedGoals.map(g => `
+        <div class="goal-chip" onclick="removeGoal('${g.key}')" title="Click to remove">
+          <span>${g.icon}</span>
+          <span>${g.label}</span>
+          <span style="font-size:11px;color:var(--text-dim);margin:0 2px">· Age ${g.targetAge}</span>
+          <span class="chip-remove">+</span>
+        </div>
+      `).join('');
+    }
+
+    function proceedToMode() {
+      if (selectedGoals.length === 0) { showToast('Please select at least one goal!', 'error'); return; }
+      FQ.setGoals(selectedGoals);
+      navigate('mode-select.html');
+    }
+
+    // Close modals on overlay click
+    document.getElementById('goal-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+    document.getElementById('custom-modal').addEventListener('click', e => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); });
+  </script>
+</body>
+</html>
